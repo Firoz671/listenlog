@@ -1,32 +1,26 @@
-"""FastAPI app instance, lifespan startup, and router registration."""
-
 from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
-
-from app import models as _models  # noqa: F401
 from app.database import Base, engine
-from app.routes import router
+from app import models  # noqa: F401 - ensures models are registered before create_all
+from app.routes import router as items_router
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    """Initialize SQLite database tables on application startup."""
     Base.metadata.create_all(bind=engine)
     yield
 
 
 app = FastAPI(
-    title="ListenLog",
-    description="Track media items, listening progress updates, and listening stats.",
+    title="ListenLog API",
     version="0.1.0",
+    description="Audiobook and media progress tracker built with FastAPI and SQLite.",
     lifespan=lifespan,
 )
 
-app.include_router(router)
+app.include_router(items_router)
 
 
-@app.get("/", tags=["Health"])
-def read_root() -> dict[str, str]:
-    """Health check endpoint."""
-    return {"status": "ok", "app": "ListenLog"}
+@app.get("/health")
+def health_check() -> dict[str, str]:
+    return {"status": "ok"}
