@@ -29,6 +29,11 @@ app.add_middleware(
 app.include_router(items_router)
 
 
+@app.get("/")
+def root() -> dict[str, str]:
+    return {"message": "ListenLog API is running", "docs": "/docs"}
+
+
 @app.get("/health")
 def health_check() -> dict[str, str]:
     return {"status": "ok"}
