@@ -3,6 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.database import Base, engine
 from app import models  # noqa: F401 - ensures models are registered before create_all
+from app.auth_routes import router as auth_router
 from app.routes import router as items_router
 
 
@@ -14,8 +15,8 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="ListenLog API",
-    version="0.1.0",
-    description="Audiobook and media progress tracker built with FastAPI and SQLite.",
+    version="0.2.0",
+    description="Audiobook and media progress tracker with authentication, built with FastAPI and SQLite.",
     lifespan=lifespan,
 )
 
@@ -26,6 +27,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth_router)
 app.include_router(items_router)
 
 

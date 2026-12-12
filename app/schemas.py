@@ -1,9 +1,12 @@
 from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel, ConfigDict, Field, computed_field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, computed_field
 
 MediaType = Literal["audiobook", "podcast", "lecture", "video"]
 ProgressStatus = Literal["queued", "in_progress", "completed"]
+
+
+# --- Media Item Schemas ---
 
 
 class MediaItemCreate(BaseModel):
@@ -21,6 +24,7 @@ class MediaItemResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    user_id: int
     title: str
     creator: str | None
     media_type: str
@@ -45,3 +49,26 @@ class StatsResponse(BaseModel):
     in_progress_items: int
     queued_items: int
     total_listened_seconds: int
+
+
+# --- Auth Schemas ---
+
+
+class UserRegister(BaseModel):
+    email: EmailStr
+    username: str = Field(..., min_length=3, max_length=80)
+    password: str = Field(..., min_length=8, max_length=128)
+
+
+class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    email: str
+    username: str
+    created_at: datetime
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
